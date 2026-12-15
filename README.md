@@ -309,4 +309,6 @@ Home Assistant 自定义集成，直连西安秦华燃气（`wkf.qhgas.com`）�
 - 原项目作者：[`chjspp520/xian-gas`](https://github.com/chjspp520/xian-gas)
 - v2.0.0 V3 加密直连协议适配、极简 `openid` 配置流与物联网表状态传感器（电量/信号/阀门）开发协助：**Gemini**
 
-<img width="852" height="912" alt="1" src="https://github.com/user-attachments/assets/0c5d3697-fb7d-4180-a928-5b84be3e2caf" />
+## 效果预览
+
+![设备与传感器预览](images/preview.png)
