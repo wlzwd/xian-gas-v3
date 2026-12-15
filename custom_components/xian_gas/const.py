@@ -3,10 +3,14 @@
 DOMAIN = "xian_gas"
 
 # 秦华燃气 API 端点
-API_BASE_URL = "http://wkf.qhgas.com/rs/WX"
+API_ORIGIN = "http://wkf.qhgas.com"
+API_AUTH = f"{API_ORIGIN}/rs/auth"
+API_BASE_URL = f"{API_ORIGIN}/rs/WX"
+API_USER_CARD = f"{API_BASE_URL}/userCard"
 API_METER_READ = f"{API_BASE_URL}/meterRead"
 API_FULSE_ANALYSIS = f"{API_BASE_URL}/getFulseAnalysis"
 API_SEARCH_SELLGAS = f"{API_BASE_URL}/searchSellgas"
+API_LAST_BALANCE = f"{API_BASE_URL}/getLastBalance"
 
 # 存储
 STORAGE_DIR = ".storage/xian_gas"
@@ -14,6 +18,7 @@ STORAGE_FILE_GAS_USAGE = "gas_usage"       # 不含扩展名，后面加卡号
 STORAGE_FILE_GAS_CONSUMPTION = "gas_consumption"  # 同上
 
 # 配置键
+CONF_OPENID = "openid"
 CONF_CARD_ID = "card_id"
 CONF_USER_NAME = "user_name"
 CONF_USER_ID = "user_id"
@@ -38,6 +43,9 @@ SENSOR_GAS_TOTAL = "gas_total"               # 合计用量（累计）
 SENSOR_GAS_BENYUE = "gas_benyue"             # 本月用量
 SENSOR_GAS_SHANGYUE = "gas_shangyue"         # 上月用量
 SENSOR_GAS_TODAY_USAGE = "gas_today_usage"   # 今日用气量
+SENSOR_GAS_BATTERY = "gas_battery"           # 燃气表电量（电压）
+SENSOR_GAS_SIGNAL = "gas_signal"             # 燃气表信号
+SENSOR_GAS_VALVE = "gas_valve"               # 燃气表阀门状态
 
 # 按钮
 BUTTON_REFRESH = "refresh"

@@ -1,0 +1,96 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "西安秦华天然气（V3 加密直连）",
+        "description": "只需填写微信 openid（卡号留空将自动读取账号绑定的第一张燃气卡），无需抓取 TokenS",
+        "data": {
+          "openid": "微信 OpenID",
+          "card_id": "卡号（可选，多卡时指定）",
+          "refresh_hour": "刷新时间 - 小时 (0-23)",
+          "refresh_minute": "刷新时间 - 分钟 (0-59)"
+        }
+      }
+    },
+    "error": {
+      "openid_required": "请填写微信 OpenID",
+      "invalid_auth": "OpenID 鉴权失败，请检查是否填写完整且正确",
+      "no_cards": "该微信账号下未查到绑定的燃气卡，请先在秦华燃气公众号绑定户号",
+      "card_not_found": "未在该微信账号下找到指定的卡号，可留空自动获取",
+      "cannot_connect": "无法连接秦华燃气服务器 (wkf.qhgas.com)，请检查网络"
+    },
+    "abort": {
+      "already_configured": "该燃气卡已配置"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "基础配置",
+        "description": "修改微信 OpenID、卡号和每日刷新时间（卡号留空自动取第一张绑定卡）",
+        "data": {
+          "openid": "微信 OpenID",
+          "card_id": "卡号（可选，多卡时指定）",
+          "refresh_hour": "刷新时间 - 小时 (0-23)",
+          "refresh_minute": "刷新时间 - 分钟 (0-59)"
+        }
+      },
+      "devices": {
+        "title": "燃气分配设备",
+        "description": "配置参与燃气分配的设备。格式：JSON 数组，每个元素包含 entity（实体ID）和 name（自定义名称）\n\n示例：\n[{\"entity\": \"switch.youyanji\", \"name\": \"燃气灶\"}, {\"entity\": \"switch.reshuiqi\", \"name\": \"热水器\"}]",
+        "data": {
+          "allocation_devices": "设备列表（JSON 格式）"
+        }
+      }
+    },
+    "error": {
+      "openid_required": "请填写微信 OpenID",
+      "invalid_auth": "OpenID 鉴权失败，请检查是否填写完整且正确",
+      "no_cards": "该微信账号下未查到绑定的燃气卡",
+      "card_not_found": "未在该微信账号下找到指定的卡号，可留空自动获取",
+      "cannot_connect": "无法连接秦华燃气服务器 (wkf.qhgas.com)"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "gas_balance": {
+        "name": "燃气余额"
+      },
+      "gas_data": {
+        "name": "燃气数据"
+      },
+      "gas_jiaofei": {
+        "name": "燃气缴费记录"
+      },
+      "gas_price": {
+        "name": "燃气单价"
+      },
+      "gas_total": {
+        "name": "燃气合计用量"
+      },
+      "gas_benyue": {
+        "name": "燃气本月用量"
+      },
+      "gas_shangyue": {
+        "name": "燃气上月用量"
+      },
+      "gas_today_usage": {
+        "name": "今日用气量"
+      },
+      "gas_battery": {
+        "name": "燃气表电量"
+      },
+      "gas_signal": {
+        "name": "燃气表信号"
+      },
+      "gas_valve": {
+        "name": "燃气表阀门"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "手动刷新"
+      }
+    }
+  }
+}

@@ -15,7 +15,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfVolume
+from homeassistant.const import UnitOfElectricPotential, UnitOfVolume
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
@@ -96,6 +96,9 @@ async def async_setup_entry(
         XianGasBenyueSensor(coordinator),
         XianGasShangyueSensor(coordinator),
         XianGasTodayUsageSensor(coordinator),
+        XianGasBatterySensor(coordinator),
+        XianGasSignalSensor(coordinator),
+        XianGasValveSensor(coordinator),
     ]
 
     # ---- 分配设备传感器 ----
@@ -120,7 +123,9 @@ async def async_setup_entry(
     async def _poll_json(_now=None):
         await async_refresh_entities(hass, store, coordinator, async_add_entities)
 
-    async_track_time_interval(hass, _poll_json, _POLL_INTERVAL)
+    config_entry.async_on_unload(
+        async_track_time_interval(hass, _poll_json, _POLL_INTERVAL)
+    )
 
 
 async def async_refresh_entities(
@@ -568,6 +573,153 @@ class XianGasTodayUsageSensor(XianGasBaseSensor):
             "day": item.get("day", today),
             "cost": item.get("cost"),
             "price": data.get("price"),
+            "last_updated": data.get("last_updated"),
+        }
+
+
+class XianGasBatterySensor(XianGasBaseSensor):
+    """物联网燃气表电量（电压 V）"""
+
+    _entity_key = "battery"
+    _attr_translation_key = "gas_battery"
+    _attr_native_unit_of_measurement = UnitOfElectricPotential.VOLT
+    _attr_device_class = SensorDeviceClass.VOLTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator):
+        super().__init__(coordinator)
+
+    @property
+    def native_value(self):
+        data = _cached_gas_usage
+        if not data:
+            return None
+        val = data.get("battery_level")
+        if val is None or val == "":
+            return None
+        try:
+            return float(val)
+        except (ValueError, TypeError):
+            return None
+
+    @property
+    def icon(self):
+        val = self.native_value
+        if val is None:
+            return "mdi:battery-unknown"
+        if val <= 5.3:
+            return "mdi:battery-low"
+        if val < 5.7:
+            return "mdi:battery-medium"
+        return "mdi:battery"
+
+    @property
+    def extra_state_attributes(self):
+        data = _cached_gas_usage or {}
+        val = self.native_value
+        if val is None:
+            level = "未知"
+        elif val <= 5.3:
+            level = "偏低"
+        elif val < 5.7:
+            level = "中等"
+        else:
+            level = "充足"
+        return {
+            "level": level,
+            "last_updated": data.get("last_updated"),
+        }
+
+
+class XianGasSignalSensor(XianGasBaseSensor):
+    """物联网燃气表信号强度（CSQ）"""
+
+    _entity_key = "signal"
+    _attr_translation_key = "gas_signal"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator):
+        super().__init__(coordinator)
+
+    @property
+    def native_value(self):
+        data = _cached_gas_usage
+        if not data:
+            return None
+        val = data.get("signal")
+        if val is None or val == "":
+            return None
+        try:
+            return int(float(val))
+        except (ValueError, TypeError):
+            return None
+
+    @property
+    def icon(self):
+        val = self.native_value
+        if val is None:
+            return "mdi:signal-off"
+        if val <= 6:
+            return "mdi:signal-cellular-1"
+        if val <= 13:
+            return "mdi:signal-cellular-2"
+        if val <= 20:
+            return "mdi:signal-cellular-3"
+        return "mdi:signal"
+
+    @property
+    def extra_state_attributes(self):
+        data = _cached_gas_usage or {}
+        val = self.native_value
+        if val is None:
+            level, bars = "未知", 0
+        elif val <= 6:
+            level, bars = "弱", 1
+        elif val <= 13:
+            level, bars = "一般", 2
+        elif val <= 20:
+            level, bars = "良好", 3
+        else:
+            level, bars = "强", 4
+        return {
+            "level": level,
+            "bars": bars,
+            "last_updated": data.get("last_updated"),
+        }
+
+
+class XianGasValveSensor(XianGasBaseSensor):
+    """物联网燃气表阀门状态"""
+
+    _entity_key = "valve"
+    _attr_translation_key = "gas_valve"
+
+    def __init__(self, coordinator):
+        super().__init__(coordinator)
+
+    @property
+    def native_value(self):
+        data = _cached_gas_usage
+        if not data:
+            return None
+        val = data.get("valve_state")
+        return str(val).strip() if val not in (None, "") else None
+
+    @property
+    def icon(self):
+        val = self.native_value
+        if val == "开阀":
+            return "mdi:valve-open"
+        if val == "关阀":
+            return "mdi:valve-closed"
+        return "mdi:valve"
+
+    @property
+    def extra_state_attributes(self):
+        data = _cached_gas_usage or {}
+        val = self.native_value
+        return {
+            "is_open": val == "开阀" if val is not None else None,
             "last_updated": data.get("last_updated"),
         }
 

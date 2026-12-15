@@ -80,8 +80,10 @@ class XianGasRefreshButton(CoordinatorEntity, ButtonEntity):
         device_configs = get_device_configs(self._config_entry)
 
         if device_configs:
-            refresh_hour = self._config_entry.data.get("refresh_hour", 18)
-            refresh_minute = self._config_entry.data.get("refresh_minute", 30)
+            options = self._config_entry.options or {}
+            data = self._config_entry.data or {}
+            refresh_hour = int(options.get("refresh_hour", data.get("refresh_hour", 18)))
+            refresh_minute = int(options.get("refresh_minute", data.get("refresh_minute", 30)))
 
             try:
                 await run_allocation(

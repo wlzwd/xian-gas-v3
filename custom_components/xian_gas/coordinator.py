@@ -100,7 +100,7 @@ class XianGasCoordinator(DataUpdateCoordinator):
 
     async def async_config_entry_first_refresh(self):
         """集成首次加载时执行一次刷新"""
-        await self._async_update_data()
+        self.data = await self._async_update_data()
         self._setup_timer()
 
     async def _async_update_data(self):
@@ -111,6 +111,7 @@ class XianGasCoordinator(DataUpdateCoordinator):
 
             # 解析 API 返回数据（None 表示请求失败）
             ranqi = raw_data.get("ranqi")
+            balance_info = raw_data.get("balance")
             benyue = raw_data.get("benyue")
             shangyue = raw_data.get("shangyue")
             jiaofei = raw_data.get("jiaofei")
@@ -131,12 +132,36 @@ class XianGasCoordinator(DataUpdateCoordinator):
             tablebase = ranqi_data.get("f_tablebase")
             price = ranqi_data.get("f_now_price")
 
+            # 提取表具状态（电量电压、信号强度、阀门状态）
+            battery_level = None
+            signal = None
+            valve_state = None
+            if isinstance(balance_info, dict) and balance_info.get("resultValue") == 0:
+                raw_bat = balance_info.get("battery_level")
+                if raw_bat not in (None, ""):
+                    try:
+                        battery_level = float(raw_bat)
+                    except (ValueError, TypeError):
+                        battery_level = None
+                raw_sig = balance_info.get("signal")
+                if raw_sig not in (None, ""):
+                    try:
+                        signal = int(float(raw_sig))
+                    except (ValueError, TypeError):
+                        signal = None
+                raw_valve = balance_info.get("valveState")
+                if raw_valve not in (None, ""):
+                    valve_state = str(raw_valve).strip()
+
             # 构建新数据（None 值转为空列表）
             new_data = {
                 "date": date,
                 "jval": jval,
                 "tablebase": tablebase,
                 "price": price,
+                "battery_level": battery_level,
+                "signal": signal,
+                "valve_state": valve_state,
                 "benyue": benyue if isinstance(benyue, list) else [],
                 "shangyue": shangyue if isinstance(shangyue, list) else [],
                 "jiaofei": jiaofei if isinstance(jiaofei, list) else [],
@@ -147,9 +172,9 @@ class XianGasCoordinator(DataUpdateCoordinator):
                 self._store.read_gas_usage
             )
 
-            # 合并基础字段
+            # 合并基础字段与表具状态字段
             has_updates = False
-            for field in ["date", "jval", "tablebase", "price"]:
+            for field in ["date", "jval", "tablebase", "price", "battery_level", "signal", "valve_state"]:
                 if new_data[field] is not None and new_data[field] != existing.get(field):
                     existing[field] = new_data[field]
                     has_updates = True
